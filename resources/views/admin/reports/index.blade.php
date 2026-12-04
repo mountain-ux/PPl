@@ -33,7 +33,7 @@
                 Export Excel<span class="hidden sm:inline"> (.xlsx)</span>
             </a>
 
-            <a href="{{ route('admin.reports.export-pdf', [$activeEvent, 'status' => $statusFilter]) }}" target="_blank"
+            <a href="{{ route('admin.reports.export-pdf', [$activeEvent, 'status' => $statusFilter]) }}"
                class="py-2.5 px-3 sm:px-4 rounded-xl border border-slate-300 bg-white hover:bg-slate-50 text-slate-800 text-xs sm:text-sm font-semibold text-center transition whitespace-nowrap">
                 Export PDF
             </a>
@@ -102,13 +102,13 @@
     <div class="space-y-2.5">
         @forelse($report['guests'] as $guest)
             @php
-                $initials = collect(explode(' ', $guest->name))->map(fn($w) => strtoupper(substr($w, 0, 1)))->take(2)->join('');
+                $initials = collect(explode(' ', $guest->name))->filter()->map(fn($w) => strtoupper(substr($w, 0, 1)))->take(2)->join('');
                 $cat = $guest->custom_data['kategori_tamu'] ?? ucfirst($guest->source);
             @endphp
             <div class="rounded-xl border border-slate-200 p-3.5 flex items-center justify-between gap-3">
                 <div class="flex items-start gap-3 min-w-0">
                     <div class="w-9 h-9 rounded-full bg-slate-100 text-slate-700 font-bold text-xs flex items-center justify-center shrink-0 border border-slate-200">
-                        {{ $initials }}
+                        {{ $initials ?: 'TM' }}
                     </div>
                     <div class="min-w-0">
                         <div class="text-xs sm:text-sm font-bold text-slate-900 truncate">{{ $guest->name }}</div>

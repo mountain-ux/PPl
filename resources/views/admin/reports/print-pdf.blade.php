@@ -4,107 +4,211 @@
     <meta charset="UTF-8">
     <title>Laporan Kehadiran — {{ $event->name }}</title>
     <style>
-        body { font-family: Arial, sans-serif; color: #0f172a; margin: 28px; font-size: 12px; }
-        .header { border-bottom: 2px solid #1e293b; padding-bottom: 12px; margin-bottom: 18px; display: flex; justify-content: space-between; align-items: flex-start; }
-        .title { font-size: 18px; font-weight: bold; margin: 0; }
-        .subtitle { font-size: 12px; color: #475569; margin-top: 4px; }
-        .stats-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 10px; margin-bottom: 18px; }
-        .stat-box { border: 1px solid #cbd5e1; border-radius: 8px; padding: 10px; background: #f8fafc; }
-        .stat-label { font-size: 10px; text-transform: uppercase; color: #64748b; font-weight: bold; }
-        .stat-value { font-size: 18px; font-weight: bold; margin-top: 4px; }
-        table { width: 100%; border-collapse: collapse; margin-top: 10px; }
-        th, td { border: 1px solid #cbd5e1; padding: 7px 9px; text-align: left; font-size: 11px; }
-        th { background: #f1f5f9; font-weight: bold; text-transform: uppercase; font-size: 10px; }
-        .badge-hadir { color: #047857; font-weight: bold; }
-        .badge-belum { color: #b45309; }
-        .no-print { margin-bottom: 16px; }
-        @media print {
-            .no-print { display: none; }
-            body { margin: 10mm; }
+        @page {
+            margin: 18mm 15mm 18mm 15mm;
+        }
+        body {
+            font-family: DejaVu Sans, Arial, Helvetica, sans-serif;
+            color: #0f172a;
+            font-size: 11px;
+            line-height: 1.45;
+            margin: 0;
+            padding: 0;
+        }
+        .header-table {
+            width: 100%;
+            border-collapse: collapse;
+            border-bottom: 2px solid #1e293b;
+            margin-bottom: 16px;
+        }
+        .header-table td {
+            border: none;
+            padding: 0 0 10px 0;
+            vertical-align: top;
+        }
+        .title {
+            font-size: 15px;
+            font-weight: bold;
+            color: #0f172a;
+            margin: 0 0 4px 0;
+        }
+        .event-name {
+            font-size: 12px;
+            font-weight: bold;
+            color: #1e40af;
+            margin: 0 0 3px 0;
+        }
+        .meta {
+            font-size: 10px;
+            color: #475569;
+            margin: 0;
+        }
+        .stats-table {
+            width: 100%;
+            border-collapse: separate;
+            border-spacing: 6px 0;
+            margin: 0 -6px 16px -6px;
+        }
+        .stats-table td {
+            width: 25%;
+            border: 1px solid #cbd5e1;
+            background-color: #f8fafc;
+            padding: 9px 10px;
+            vertical-align: top;
+        }
+        .stat-label {
+            font-size: 9px;
+            text-transform: uppercase;
+            color: #64748b;
+            font-weight: bold;
+        }
+        .stat-value {
+            font-size: 16px;
+            font-weight: bold;
+            margin-top: 4px;
+            color: #0f172a;
+        }
+        .data-table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-top: 6px;
+        }
+        .data-table th,
+        .data-table td {
+            border: 1px solid #cbd5e1;
+            padding: 6px 8px;
+            text-align: left;
+            font-size: 10px;
+            vertical-align: top;
+        }
+        .data-table th {
+            background-color: #f1f5f9;
+            font-weight: bold;
+            text-transform: uppercase;
+            font-size: 9px;
+            color: #334155;
+        }
+        .mono {
+            font-family: DejaVu Sans Mono, Courier, monospace;
+            font-weight: bold;
+        }
+        .badge-hadir {
+            color: #047857;
+            font-weight: bold;
+        }
+        .badge-belum {
+            color: #b45309;
+            font-weight: bold;
+        }
+        .footer-note {
+            margin-top: 16px;
+            font-size: 9px;
+            color: #64748b;
+            text-align: right;
         }
     </style>
 </head>
-<body onload="window.print()">
-    <div class="no-print">
-        <button onclick="window.print()" style="background:#2563eb;color:#fff;border:none;padding:8px 16px;border-radius:6px;font-weight:bold;cursor:pointer;">
-            Cetak / Simpan sebagai PDF
-        </button>
-    </div>
+<body>
+    <!-- Header Laporan (Tabel HTML Kompatibel DomPDF) -->
+    <table class="header-table">
+        <tr>
+            <td style="width: 72%;">
+                <div class="title">LAPORAN AKHIR KEHADIRAN TAMU</div>
+                <div class="event-name">{{ $event->name }}</div>
+                <div class="meta">
+                    Tanggal: {{ $event->event_date->format('d F Y') }}{{ $event->event_time ? ' (' . $event->event_time . ')' : '' }}
+                    &nbsp;|&nbsp; Lokasi: {{ $event->location }}
+                </div>
+            </td>
+            <td style="width: 28%; text-align: right;">
+                <div class="meta">Dicetak: {{ now()->format('d/m/Y H:i') }} WITA</div>
+                <div class="meta">Filter Status: {{ strtoupper($statusFilter) }}</div>
+                <div class="meta">Sistem: TAMUIN</div>
+            </td>
+        </tr>
+    </table>
 
-    <div class="header">
-        <div>
-            <div class="title">LAPORAN AKHIR KEHADIRAN TAMU — TAMUIN</div>
-            <div class="subtitle"><strong>{{ $event->name }}</strong></div>
-            <div class="subtitle">Tanggal: {{ $event->event_date->format('d F Y') }} {{ $event->event_time ? '• ' . $event->event_time : '' }} | Lokasi: {{ $event->location }}</div>
-        </div>
-        <div style="text-align:right;font-size:11px;color:#64748b;">
-            Dicetak: {{ now()->format('d/m/Y H:i') }} WITA<br>
-            Filter: {{ strtoupper($statusFilter) }}
-        </div>
-    </div>
+    <!-- Ringkasan Statistik (Tabel 4 Kolom Kompatibel DomPDF) -->
+    <table class="stats-table">
+        <tr>
+            <td>
+                <div class="stat-label">Total Tamu Terdaftar</div>
+                <div class="stat-value">{{ $report['total_guests'] }} Orang</div>
+            </td>
+            <td>
+                <div class="stat-label">Sudah Hadir</div>
+                <div class="stat-value" style="color: #047857;">{{ $report['checked_in_count'] }} Orang</div>
+            </td>
+            <td>
+                <div class="stat-label">Belum Hadir</div>
+                <div class="stat-value" style="color: #b45309;">{{ $report['pending_count'] }} Orang</div>
+            </td>
+            <td>
+                <div class="stat-label">Persentase Kehadiran</div>
+                <div class="stat-value" style="color: #1d4ed8;">{{ $report['attendance_rate'] }}%</div>
+            </td>
+        </tr>
+    </table>
 
-    <div class="stats-grid">
-        <div class="stat-box">
-            <div class="stat-label">Total Tamu Terdaftar</div>
-            <div class="stat-value">{{ $report['total_guests'] }} Orang</div>
-        </div>
-        <div class="stat-box">
-            <div class="stat-label">Total Hadir (Check-in)</div>
-            <div class="stat-value" style="color:#059669;">{{ $report['checked_in_count'] }} Orang</div>
-        </div>
-        <div class="stat-box">
-            <div class="stat-label">Belum Hadir</div>
-            <div class="stat-value" style="color:#d97706;">{{ $report['pending_count'] }} Orang</div>
-        </div>
-        <div class="stat-box">
-            <div class="stat-label">Persentase Kehadiran</div>
-            <div class="stat-value" style="color:#2563eb;">{{ $report['attendance_rate'] }}%</div>
-        </div>
-    </div>
-
-    <table>
+    <!-- Tabel Daftar Kehadiran Tamu -->
+    <table class="data-table">
         <thead>
             <tr>
-                <th>No</th>
-                <th>Kode Tiket</th>
-                <th>Nama Lengkap Tamu</th>
-                <th>Kontak (WA / Email)</th>
-                <th>Kategori / Info</th>
-                <th>Status</th>
-                <th>Waktu Check-in</th>
-                <th>Stasiun / Petugas</th>
+                <th style="width: 4%;">No</th>
+                <th style="width: 14%;">Kode Tiket</th>
+                <th style="width: 18%;">Nama Lengkap</th>
+                <th style="width: 18%;">Kontak</th>
+                <th style="width: 18%;">Informasi Tambahan</th>
+                <th style="width: 10%;">Status</th>
+                <th style="width: 10%;">Waktu Check-in</th>
+                <th style="width: 8%;">Metode</th>
             </tr>
         </thead>
         <tbody>
             @forelse($report['guests'] as $idx => $g)
                 <tr>
                     <td>{{ $idx + 1 }}</td>
-                    <td style="font-family:monospace;font-weight:bold;">#{{ $g->ticket_code }}</td>
+                    <td class="mono">{{ $g->ticket_code }}</td>
                     <td><strong>{{ $g->name }}</strong></td>
-                    <td>{{ $g->phone ?: '-' }}<br><span style="color:#64748b;">{{ $g->email ?: '' }}</span></td>
                     <td>
-                        @foreach($g->custom_data ?? [] as $k => $v)
-                            @if($v)
-                                <div><strong>{{ ucfirst(str_replace('_', ' ', $k)) }}:</strong> {{ $v }}</div>
-                            @endif
-                        @endforeach
+                        {{ $g->phone ?: '-' }}
+                        @if($g->email)
+                            <br><span style="color: #64748b;">{{ $g->email }}</span>
+                        @endif
+                    </td>
+                    <td>
+                        @if(!empty($g->custom_data))
+                            @foreach($g->custom_data as $k => $v)
+                                @if($v !== null && $v !== '')
+                                    <div><strong>{{ ucfirst(str_replace('_', ' ', $k)) }}:</strong> {{ $v }}</div>
+                                @endif
+                            @endforeach
+                        @else
+                            -
+                        @endif
                     </td>
                     <td>
                         @if($g->attendance)
-                            <span class="badge-hadir">SUDAH HADIR</span>
+                            <span class="badge-hadir">HADIR</span>
                         @else
                             <span class="badge-belum">BELUM HADIR</span>
                         @endif
                     </td>
-                    <td>{{ $g->attendance ? $g->attendance->checked_in_at->format('d/m/Y H:i:s') : '-' }}</td>
-                    <td>{{ $g->attendance ? ($g->attendance->device_id ?: 'Gate A') : '-' }}</td>
+                    <td>{{ $g->attendance ? $g->attendance->checked_in_at->format('d/m/Y H:i') : '-' }}</td>
+                    <td>{{ $g->attendance ? strtoupper($g->attendance->scan_method) : '-' }}</td>
                 </tr>
             @empty
                 <tr>
-                    <td colspan="8" style="text-align:center;padding:20px;">Tidak ada data tamu.</td>
+                    <td colspan="8" style="text-align: center; padding: 18px; color: #64748b;">
+                        Tidak ada data tamu untuk ditampilkan.
+                    </td>
                 </tr>
             @endforelse
         </tbody>
     </table>
+
+    <div class="footer-note">
+        Dokumen ini dihasilkan secara otomatis oleh Sistem Buku Tamu &amp; Presensi TAMUIN.
+    </div>
 </body>
 </html>

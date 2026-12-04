@@ -4,8 +4,10 @@ namespace App\Http\Controllers;
 
 use App\Models\Event;
 use App\Services\ReportService;
+use Barryvdh\DomPDF\Facade\Pdf;
 use Illuminate\Http\Request;
 use Illuminate\View\View;
+use Symfony\Component\HttpFoundation\Response;
 use Symfony\Component\HttpFoundation\StreamedResponse;
 
 class ReportController extends Controller
@@ -15,7 +17,7 @@ class ReportController extends Controller
     ) {}
 
     /**
-     * Halaman Laporan Kehadiran & Rekapitulasi Presensi (FR-14 / UC-14, Mockup SDD Hal. 83-84)
+     * Halaman Laporan Kehadiran & Rekapitulasi Presensi
      */
     public function index(Request $request): View
     {
@@ -53,7 +55,7 @@ class ReportController extends Controller
     }
 
     /**
-     * Unduh Berkas Laporan Kehadiran dalam Format Microsoft Excel (.xlsx) (FR-14 / UC-14)
+     * Unduh Berkas Laporan Kehadiran dalam Format Microsoft Excel (.xlsx)
      */
     public function exportExcel(Request $request, Event $event): StreamedResponse
     {
@@ -62,13 +64,23 @@ class ReportController extends Controller
     }
 
     /**
-     * Tampilkan / Cetak Laporan Akhir Kehadiran dalam Format PDF Siap Cetak (FR-14 / UC-14 & NFR-17)
+     * Hasilkan & Unduh Berkas Laporan Akhir Kehadiran dalam Format PDF langsung dari Server (DomPDF)
      */
-    public function exportPdf(Request $request, Event $event): View
+    public function exportPdf(Request $request, Event $event): Response|View
     {
         $statusFilter = $request->query('status', 'all');
         $report = $this->reportService->summary($event, $statusFilter);
+        $filename = "Laporan_Kehadiran_{$event->registration_slug}_" . date('Ymd_His') . '.pdf';
 
+        // Jika barryvdh/laravel-dompdf sudah terpasang via Composer, langsung unduh file .pdf asli
+        if (class_exists(Pdf::class)) {
+            $pdf = Pdf::loadView('admin.reports.print-pdf', compact('event', 'report', 'statusFilter'))
+                ->setPaper('a4', 'portrait');
+
+            return $pdf->download($filename);
+        }
+
+        // Fallback aman jika composer require barryvdh/laravel-dompdf belum dijalankan
         return view('admin.reports.print-pdf', compact('event', 'report', 'statusFilter'));
     }
 }

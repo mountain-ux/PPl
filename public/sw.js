@@ -1,8 +1,9 @@
 /**
- * Service Worker TAMUIN PWA (SRS Bab V & SDD Bab III.B)
- * Menyimpan cache aset statis dan halaman Kiosk agar tetap dapat dibuka saat koneksi terputus.
+ * Service Worker TAMUIN PWA
+ * Menyimpan cache aset statis dan halaman Kiosk agar tetap dapat dibuka saat koneksi terputus,
+ * sambil mengecualikan seluruh endpoint API Kiosk dan rute Admin (/admin/) dari cache.
  */
-const CACHE_NAME = 'tamuin-pwa-v1';
+const CACHE_NAME = 'tamuin-pwa-v2';
 const PRECACHE_URLS = [
     '/kiosk',
     '/manifest.json',
@@ -37,9 +38,14 @@ self.addEventListener('activate', (event) => {
 
 self.addEventListener('fetch', (event) => {
     const req = event.request;
+    const url = new URL(req.url);
 
-    // Jangan intercept request POST atau request API sinkronisasi
-    if (req.method !== 'GET' || req.url.includes('/kiosk/api/')) {
+    // Jangan pernah cache request non-GET, API sinkronisasi Kiosk, atau rute Admin (Dashboard polling & Laporan)
+    if (
+        req.method !== 'GET' ||
+        url.pathname.startsWith('/kiosk/api/') ||
+        url.pathname.startsWith('/admin/')
+    ) {
         return;
     }
 

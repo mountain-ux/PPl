@@ -15,7 +15,7 @@ class AppServiceProvider extends ServiceProvider
     public function boot(): void
     {
         if ($this->app->environment('local')) {
-            $marker = storage_path('framework/views/.tamuin_ui_v5');
+            $marker = storage_path('framework/views/.tamuin_ui_v6');
             if (!file_exists($marker)) {
                 try {
                     Artisan::call('view:clear');
