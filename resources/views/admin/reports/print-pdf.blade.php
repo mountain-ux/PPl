@@ -5,13 +5,13 @@
     <title>Laporan Kehadiran — {{ $event->name }}</title>
     <style>
         @page {
-            margin: 18mm 15mm 18mm 15mm;
+            margin: 18mm 14mm 18mm 14mm;
         }
         body {
             font-family: DejaVu Sans, Arial, Helvetica, sans-serif;
             color: #0f172a;
-            font-size: 11px;
-            line-height: 1.45;
+            font-size: 10.5px;
+            line-height: 1.4;
             margin: 0;
             padding: 0;
         }
@@ -19,7 +19,7 @@
             width: 100%;
             border-collapse: collapse;
             border-bottom: 2px solid #1e293b;
-            margin-bottom: 16px;
+            margin-bottom: 14px;
         }
         .header-table td {
             border: none;
@@ -39,7 +39,7 @@
             margin: 0 0 3px 0;
         }
         .meta {
-            font-size: 10px;
+            font-size: 9.5px;
             color: #475569;
             margin: 0;
         }
@@ -47,50 +47,64 @@
             width: 100%;
             border-collapse: separate;
             border-spacing: 6px 0;
-            margin: 0 -6px 16px -6px;
+            margin: 0 -6px 14px -6px;
         }
         .stats-table td {
             width: 25%;
             border: 1px solid #cbd5e1;
             background-color: #f8fafc;
-            padding: 9px 10px;
+            padding: 8px 10px;
             vertical-align: top;
         }
         .stat-label {
-            font-size: 9px;
+            font-size: 8.5px;
             text-transform: uppercase;
             color: #64748b;
             font-weight: bold;
         }
         .stat-value {
-            font-size: 16px;
+            font-size: 15px;
             font-weight: bold;
-            margin-top: 4px;
+            margin-top: 3px;
             color: #0f172a;
         }
         .data-table {
             width: 100%;
             border-collapse: collapse;
+            table-layout: fixed;
             margin-top: 6px;
+        }
+        .data-table thead {
+            display: table-header-group;
+        }
+        .data-table tr {
+            page-break-inside: avoid;
         }
         .data-table th,
         .data-table td {
             border: 1px solid #cbd5e1;
-            padding: 6px 8px;
+            padding: 6px 7px;
             text-align: left;
-            font-size: 10px;
+            font-size: 9.5px;
             vertical-align: top;
+            word-wrap: break-word;
+            overflow-wrap: break-word;
         }
         .data-table th {
             background-color: #f1f5f9;
             font-weight: bold;
             text-transform: uppercase;
-            font-size: 9px;
+            font-size: 8.5px;
             color: #334155;
         }
         .mono {
             font-family: DejaVu Sans Mono, Courier, monospace;
             font-weight: bold;
+            font-size: 9px;
+        }
+        .muted {
+            color: #64748b;
+            font-size: 8.5px;
         }
         .badge-hadir {
             color: #047857;
@@ -101,8 +115,8 @@
             font-weight: bold;
         }
         .footer-note {
-            margin-top: 16px;
-            font-size: 9px;
+            margin-top: 14px;
+            font-size: 8.5px;
             color: #64748b;
             text-align: right;
         }
@@ -112,7 +126,7 @@
     <!-- Header Laporan (Tabel HTML Kompatibel DomPDF) -->
     <table class="header-table">
         <tr>
-            <td style="width: 72%;">
+            <td style="width: 70%;">
                 <div class="title">LAPORAN AKHIR KEHADIRAN TAMU</div>
                 <div class="event-name">{{ $event->name }}</div>
                 <div class="meta">
@@ -120,9 +134,12 @@
                     &nbsp;|&nbsp; Lokasi: {{ $event->location }}
                 </div>
             </td>
-            <td style="width: 28%; text-align: right;">
+            <td style="width: 30%; text-align: right;">
                 <div class="meta">Dicetak: {{ now()->format('d/m/Y H:i') }} WITA</div>
                 <div class="meta">Filter Status: {{ strtoupper($statusFilter) }}</div>
+                @if(!empty($search))
+                    <div class="meta">Pencarian: "{{ $search }}"</div>
+                @endif
                 <div class="meta">Sistem: TAMUIN</div>
             </td>
         </tr>
@@ -150,18 +167,18 @@
         </tr>
     </table>
 
-    <!-- Tabel Daftar Kehadiran Tamu -->
+    <!-- Tabel Daftar Kehadiran Tamu (Header berulang tiap halaman & aman dari teks panjang) -->
     <table class="data-table">
         <thead>
             <tr>
                 <th style="width: 4%;">No</th>
-                <th style="width: 14%;">Kode Tiket</th>
-                <th style="width: 18%;">Nama Lengkap</th>
+                <th style="width: 13%;">Kode Tiket</th>
+                <th style="width: 17%;">Nama Lengkap</th>
                 <th style="width: 18%;">Kontak</th>
-                <th style="width: 18%;">Informasi Tambahan</th>
-                <th style="width: 10%;">Status</th>
-                <th style="width: 10%;">Waktu Check-in</th>
-                <th style="width: 8%;">Metode</th>
+                <th style="width: 17%;">Informasi Tambahan</th>
+                <th style="width: 9%;">Status</th>
+                <th style="width: 10%;">Waktu</th>
+                <th style="width: 12%;">Metode &amp; Petugas</th>
             </tr>
         </thead>
         <tbody>
@@ -173,7 +190,7 @@
                     <td>
                         {{ $g->phone ?: '-' }}
                         @if($g->email)
-                            <br><span style="color: #64748b;">{{ $g->email }}</span>
+                            <br><span class="muted">{{ $g->email }}</span>
                         @endif
                     </td>
                     <td>
@@ -191,11 +208,18 @@
                         @if($g->attendance)
                             <span class="badge-hadir">HADIR</span>
                         @else
-                            <span class="badge-belum">BELUM HADIR</span>
+                            <span class="badge-belum">BELUM</span>
                         @endif
                     </td>
                     <td>{{ $g->attendance ? $g->attendance->checked_in_at->format('d/m/Y H:i') : '-' }}</td>
-                    <td>{{ $g->attendance ? strtoupper($g->attendance->scan_method) : '-' }}</td>
+                    <td>
+                        @if($g->attendance)
+                            <strong>{{ strtoupper($g->attendance->scan_method) }}</strong>
+                            <br><span class="muted">{{ $g->attendance->scanner->name ?? ($g->attendance->device_id ?: 'Gate A') }}</span>
+                        @else
+                            -
+                        @endif
+                    </td>
                 </tr>
             @empty
                 <tr>

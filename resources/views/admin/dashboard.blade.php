@@ -161,7 +161,7 @@
             @php
                 $gName = $att->guest->name ?? 'Tamu';
                 $initials = collect(explode(' ', $gName))->filter()->map(fn($w) => strtoupper(substr($w, 0, 1)))->take(2)->join('');
-                $catLabel = $att->guest->custom_data['kategori_tamu'] ?? ucfirst($att->guest->source ?? 'Tamu');
+                $catLabel = $att->guest->custom_data['kategori_tamu'] ?? $att->guest->custom_data['kategori'] ?? $att->guest->custom_data['angkatan'] ?? ucfirst($att->guest->source ?? 'Tamu');
             @endphp
             <div class="py-3 flex items-center justify-between gap-3">
                 <div class="flex items-center gap-3 min-w-0">

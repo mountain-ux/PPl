@@ -2,7 +2,6 @@
 
 namespace App\Services;
 
-use App\Models\Attendance;
 use App\Models\Event;
 use App\Models\Guest;
 use Symfony\Component\HttpFoundation\StreamedResponse;
@@ -11,7 +10,7 @@ use ZipArchive;
 class ReportService
 {
     /**
-     * Menyusun ringkasan analitik kehadiran, distribusi per jam, dan progres kategori (FR-13 & FR-14)
+     * Menyusun ringkasan analitik kehadiran, distribusi per jam, dan progres kategori
      */
     public function summary(Event $event, string $statusFilter = 'all', string $search = ''): array
     {
@@ -26,7 +25,7 @@ class ReportService
         $pendingCount = max(0, $totalGuests - $checkedInCount);
         $attendanceRate = $totalGuests > 0 ? round(($checkedInCount / $totalGuests) * 100, 1) : 0.0;
 
-        // 1. Progres per Kategori (Mockup Dashboard Admin SDD Hal. 79)
+        // 1. Progres per Kategori
         $categoryStats = [];
         foreach ($allGuests as $guest) {
             $cat = $guest->custom_data['kategori_tamu']
@@ -49,7 +48,7 @@ class ReportService
         }
         unset($cStat);
 
-        // 2. Distribusi Waktu Check-in per Jam (Mockup Dashboard & Laporan SDD Hal. 79 & 83)
+        // 2. Distribusi Waktu Check-in per Jam (8 slot)
         $hourlySlots = [
             '07:30' => 0,
             '08:00' => 0,
@@ -92,7 +91,7 @@ class ReportService
             }
         }
 
-        // 3. Penyaringan daftar tamu untuk tabel/kartu Laporan (UC-13 & UC-14 Alternative Flow)
+        // 3. Penyaringan daftar tamu berdasarkan status & kata kunci pencarian
         $filteredGuests = $allGuests->filter(function (Guest $g) use ($statusFilter, $search) {
             if ($statusFilter === 'checked_in' && !$g->attendance) {
                 return false;
@@ -125,11 +124,11 @@ class ReportService
     }
 
     /**
-     * Menghasilkan berkas Microsoft Excel (.xlsx) asli secara native (FR-14, UC-14, NFR-17)
+     * Menghasilkan berkas Microsoft Excel (.xlsx) asli secara native (mendukung filter status & pencarian q)
      */
-    public function exportExcel(Event $event, string $statusFilter = 'all'): StreamedResponse
+    public function exportExcel(Event $event, string $statusFilter = 'all', string $search = ''): StreamedResponse
     {
-        $summary = $this->summary($event, $statusFilter);
+        $summary = $this->summary($event, $statusFilter, $search);
         $guests = $summary['guests'];
         $customFields = $event->form_fields ?? [];
 
@@ -181,9 +180,6 @@ class ReportService
         ]);
     }
 
-    /**
-     * Membuat file .xlsx OpenXML valid menggunakan ZipArchive bawaan PHP
-     */
     private function buildNativeXlsxFile(array $rows): string
     {
         $tmpFile = tempnam(sys_get_temp_dir(), 'tamuin_xlsx_');

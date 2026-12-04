@@ -88,7 +88,7 @@ class SyncService
                 }
 
                 try {
-                    $checkedInAt = Carbon::parse($checkedInAtRaw);
+                    $checkedInAt = Carbon::parse($checkedInAtRaw)->setTimezone(config('app.timezone'));
                 } catch (\Throwable $e) {
                     $checkedInAt = now();
                 }

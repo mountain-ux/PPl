@@ -50,6 +50,7 @@ class DashboardController extends Controller
 
             $category = $att->guest->custom_data['kategori_tamu']
                 ?? $att->guest->custom_data['kategori']
+                ?? $att->guest->custom_data['angkatan']
                 ?? ucfirst($att->guest->source ?? 'Tamu');
 
             return [

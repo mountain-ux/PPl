@@ -28,12 +28,12 @@
 
     @if($activeEvent)
         <div class="mt-4 grid grid-cols-2 gap-2.5 sm:gap-3">
-            <a href="{{ route('admin.reports.export-excel', [$activeEvent, 'status' => $statusFilter]) }}"
+            <a href="{{ route('admin.reports.export-excel', [$activeEvent, 'status' => $statusFilter, 'q' => $search]) }}"
                class="py-2.5 px-3 sm:px-4 rounded-xl bg-blue-700 hover:bg-blue-800 text-white text-xs sm:text-sm font-semibold text-center transition whitespace-nowrap">
                 Export Excel<span class="hidden sm:inline"> (.xlsx)</span>
             </a>
 
-            <a href="{{ route('admin.reports.export-pdf', [$activeEvent, 'status' => $statusFilter]) }}"
+            <a href="{{ route('admin.reports.export-pdf', [$activeEvent, 'status' => $statusFilter, 'q' => $search]) }}"
                class="py-2.5 px-3 sm:px-4 rounded-xl border border-slate-300 bg-white hover:bg-slate-50 text-slate-800 text-xs sm:text-sm font-semibold text-center transition whitespace-nowrap">
                 Export PDF
             </a>
@@ -103,7 +103,7 @@
         @forelse($report['guests'] as $guest)
             @php
                 $initials = collect(explode(' ', $guest->name))->filter()->map(fn($w) => strtoupper(substr($w, 0, 1)))->take(2)->join('');
-                $cat = $guest->custom_data['kategori_tamu'] ?? ucfirst($guest->source);
+                $cat = $guest->custom_data['kategori_tamu'] ?? $guest->custom_data['kategori'] ?? $guest->custom_data['angkatan'] ?? ucfirst($guest->source);
             @endphp
             <div class="rounded-xl border border-slate-200 p-3.5 flex items-center justify-between gap-3">
                 <div class="flex items-start gap-3 min-w-0">

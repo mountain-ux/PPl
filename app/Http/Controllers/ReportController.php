@@ -60,7 +60,9 @@ class ReportController extends Controller
     public function exportExcel(Request $request, Event $event): StreamedResponse
     {
         $statusFilter = $request->query('status', 'all');
-        return $this->reportService->exportExcel($event, $statusFilter);
+        $search = trim((string) $request->query('q', ''));
+
+        return $this->reportService->exportExcel($event, $statusFilter, $search);
     }
 
     /**
@@ -69,18 +71,17 @@ class ReportController extends Controller
     public function exportPdf(Request $request, Event $event): Response|View
     {
         $statusFilter = $request->query('status', 'all');
-        $report = $this->reportService->summary($event, $statusFilter);
+        $search = trim((string) $request->query('q', ''));
+        $report = $this->reportService->summary($event, $statusFilter, $search);
         $filename = "Laporan_Kehadiran_{$event->registration_slug}_" . date('Ymd_His') . '.pdf';
 
-        // Jika barryvdh/laravel-dompdf sudah terpasang via Composer, langsung unduh file .pdf asli
         if (class_exists(Pdf::class)) {
-            $pdf = Pdf::loadView('admin.reports.print-pdf', compact('event', 'report', 'statusFilter'))
+            $pdf = Pdf::loadView('admin.reports.print-pdf', compact('event', 'report', 'statusFilter', 'search'))
                 ->setPaper('a4', 'portrait');
 
             return $pdf->download($filename);
         }
 
-        // Fallback aman jika composer require barryvdh/laravel-dompdf belum dijalankan
-        return view('admin.reports.print-pdf', compact('event', 'report', 'statusFilter'));
+        return view('admin.reports.print-pdf', compact('event', 'report', 'statusFilter', 'search'));
     }
 }

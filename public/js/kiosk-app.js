@@ -8,6 +8,17 @@
  * ============================================================================
  */
 
+function formatWitaDateTime(date = new Date()) {
+    const parts = new Intl.DateTimeFormat('en-GB', {
+        timeZone: 'Asia/Makassar',
+        year: 'numeric', month: '2-digit', day: '2-digit',
+        hour: '2-digit', minute: '2-digit', second: '2-digit',
+        hour12: false,
+    }).formatToParts(date);
+    const get = (type) => parts.find((p) => p.type === type)?.value || '00';
+    return `${get('year')}-${get('month')}-${get('day')} ${get('hour')}:${get('minute')}:${get('second')}`;
+}
+
 class LocalStore {
     constructor(dbName = 'TamuinKioskDB', version = 1) {
         this.dbName = dbName;
@@ -79,7 +90,9 @@ class LocalStore {
                             ...g,
                             event_id: Number(g.event_id),
                             is_checked_in: Boolean(g.is_checked_in || localPending),
-                            checked_in_at: localPending ? localPending.checked_in_at : g.checked_in_at,
+                            checked_in_at: localPending
+                                ? (localPending.checked_in_at_display || formatWitaDateTime(new Date(localPending.checked_in_at)))
+                                : g.checked_in_at,
                             local_uuid: localPending ? localPending.local_uuid : g.local_uuid,
                         });
                     });
@@ -144,7 +157,9 @@ class LocalStore {
      */
     async saveAttendance(guest, scanMethod = 'offline', deviceId = 'KIOSK-STATION-01') {
         const db = await this.open();
-        const nowStr = new Date().toISOString().slice(0, 19).replace('T', ' ');
+        const now = new Date();
+        const nowIsoUtc = now.toISOString(); // Dikirim ke server (ada 'Z', akurat saat di-parse Carbon)
+        const nowWitaDisplay = formatWitaDateTime(now); // Ditampilkan di UI Kiosk
         const localUuid = (crypto && crypto.randomUUID)
             ? crypto.randomUUID()
             : ('uuid-' + Date.now() + '-' + Math.random().toString(36).substring(2, 10));
@@ -156,7 +171,8 @@ class LocalStore {
             guest_name: guest.name,
             ticket_code: guest.ticket_code,
             qr_code: guest.qr_code || '',
-            checked_in_at: nowStr,
+            checked_in_at: nowIsoUtc,
+            checked_in_at_display: nowWitaDisplay,
             scan_method: scanMethod,
             device_id: deviceId,
             is_synced: 0,
@@ -170,7 +186,7 @@ class LocalStore {
             const updatedGuest = {
                 ...guest,
                 is_checked_in: true,
-                checked_in_at: nowStr,
+                checked_in_at: nowWitaDisplay,
                 local_uuid: attendanceRecord.local_uuid,
             };
 
