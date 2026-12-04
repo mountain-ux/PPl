@@ -80,8 +80,8 @@
 
                     <div class="relative mx-auto max-w-[280px] sm:max-w-[340px] min-h-[240px] sm:min-h-[280px] rounded-xl bg-slate-950 border border-slate-800 flex items-center justify-center overflow-hidden">
                         <div id="qrReaderBox" class="w-full"></div>
-                        <div id="cameraPlaceholder" class="p-6 text-center space-y-2">
-                            <div class="w-36 h-36 mx-auto relative flex items-center justify-center">
+                        <div id="cameraPlaceholder" class="absolute inset-0 flex items-center justify-center p-6">
+                            <div class="w-36 h-36 relative flex items-center justify-center">
                                 <div class="absolute top-0 left-0 w-5 h-5 border-t-2 border-l-2 border-blue-500"></div>
                                 <div class="absolute top-0 right-0 w-5 h-5 border-t-2 border-r-2 border-blue-500"></div>
                                 <div class="absolute bottom-0 left-0 w-5 h-5 border-b-2 border-l-2 border-blue-500"></div>
