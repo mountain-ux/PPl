@@ -347,11 +347,46 @@
             syncClient.watchConnection();
             await renderLocalGuestList();
 
-            const existing = await localStore.getGuestsByEvent(ACTIVE_EVENT_ID);
-            if (existing.length === 0 && syncClient.isOnline) {
-                await handlePullGuests(true);
-            }
+            // Selalu perbarui daftar tamu saat halaman dibuka (jika online)
+            await refreshGuestsSilently();
+
+            // Perbarui berkala selama online & tab sedang dibuka
+            setInterval(() => {
+                if (!document.hidden) refreshGuestsSilently();
+            }, GUEST_REFRESH_INTERVAL_MS);
+
+            // Perbarui segera setelah koneksi kembali (beri jeda agar antrean sinkron terkirim dulu)
+            window.addEventListener('online', () => {
+                setTimeout(() => refreshGuestsSilently(), 1500);
+            });
+
+            // Perbarui saat tab kiosk kembali dibuka
+            document.addEventListener('visibilitychange', () => {
+                if (!document.hidden) refreshGuestsSilently();
+            });
         });
+
+        const GUEST_REFRESH_INTERVAL_MS = 60000;
+        let isPullingGuests = false;
+
+        /**
+         * Unduh ulang daftar tamu tanpa notifikasi. Tidak berjalan saat offline
+         * (termasuk Simulasi Offline) atau saat unduhan lain sedang berlangsung.
+         * Check-in lokal yang belum tersinkron tetap dipertahankan oleh LocalStore.saveGuests().
+         */
+        async function refreshGuestsSilently() {
+            if (isPullingGuests || !syncClient.isOnline) return false;
+            isPullingGuests = true;
+            try {
+                await syncClient.pullGuests();
+                await renderLocalGuestList();
+                return true;
+            } catch (err) {
+                return false;
+            } finally {
+                isPullingGuests = false;
+            }
+        }
 
         function updateKioskUiState(state) {
             document.getElementById('badgeLocalGuests').textContent = state.totalLocalGuests;
@@ -447,7 +482,15 @@
             if (isScannerRunning) {
                 await stopQrScanner();
             }
-            const result = await checkInService.validate(code);
+            let result = await checkInService.validate(code);
+
+            // Tamu belum ada di data lokal (mis. daftar di tempat): jika online, unduh ulang lalu validasi sekali lagi
+            if (result.status === 'not_found' && syncClient.isOnline) {
+                const refreshed = await refreshGuestsSilently();
+                if (refreshed) {
+                    result = await checkInService.validate(code);
+                }
+            }
             document.getElementById('statLatency').textContent = `${result.latency_ms} ms`;
 
             document.getElementById('scannerViewBox').classList.add('hidden');
