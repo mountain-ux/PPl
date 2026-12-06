@@ -318,22 +318,12 @@ class SyncClient {
         this.pullUrl = config.pullUrl;
         this.pushUrl = config.pushUrl;
         this.csrfToken = config.csrfToken;
-        this.simulatedOffline = false;
         this.isSyncing = false;
         this.onStatusChange = config.onStatusChange || (() => {});
     }
 
     get isOnline() {
-        if (this.simulatedOffline) return false;
         return navigator.onLine;
-    }
-
-    setSimulatedOffline(flag) {
-        this.simulatedOffline = Boolean(flag);
-        this.notifyStatus();
-        if (this.isOnline) {
-            this.pushUnsynced();
-        }
     }
 
     watchConnection() {
@@ -358,7 +348,6 @@ class SyncClient {
 
         this.onStatusChange({
             isOnline: this.isOnline,
-            simulatedOffline: this.simulatedOffline,
             isSyncing: this.isSyncing,
             totalLocalGuests: guests.length,
             checkedInCount: checkedInCount,

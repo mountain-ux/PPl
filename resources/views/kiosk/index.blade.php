@@ -259,20 +259,6 @@
                 </div>
             </div>
 
-            <div class="rounded-xl bg-slate-50 border border-slate-200 p-3.5">
-                <div class="text-[11px] font-semibold text-slate-600 mb-2">Mode Koneksi Perangkat (Pengujian Offline/Online)</div>
-                <div class="grid grid-cols-2 gap-2">
-                    <button type="button" id="btnSimOnline" onclick="setOfflineSimulation(false)"
-                            class="py-2 rounded-lg text-xs font-semibold bg-blue-700 text-white">
-                        Mode Online
-                    </button>
-                    <button type="button" id="btnSimOffline" onclick="setOfflineSimulation(true)"
-                            class="py-2 rounded-lg text-xs font-semibold bg-white border border-slate-300 text-slate-700">
-                        Simulasi Offline
-                    </button>
-                </div>
-            </div>
-
             <div id="cloudStatusBanner" class="rounded-xl bg-emerald-50 border border-emerald-200 p-3.5">
                 <div id="cloudBannerTitle" class="text-xs font-bold text-emerald-900">Terhubung ke Server</div>
                 <div id="cloudBannerSub" class="text-[11px] text-emerald-700 mt-0.5">Sinkronisasi otomatis aktif saat terdapat data baru.</div>
@@ -371,7 +357,7 @@
 
         /**
          * Unduh ulang daftar tamu tanpa notifikasi. Tidak berjalan saat offline
-         * (termasuk Simulasi Offline) atau saat unduhan lain sedang berlangsung.
+         * atau saat unduhan lain sedang berlangsung.
          * Check-in lokal yang belum tersinkron tetap dipertahankan oleh LocalStore.saveGuests().
          */
         async function refreshGuestsSilently() {
@@ -450,7 +436,13 @@
             try {
                 const res = await syncClient.pushUnsynced();
                 if (res.skipped) {
-                    showSyncAlert('Perangkat sedang berada dalam Mode Offline. Aktifkan Mode Online untuk menyinkronkan data.', 'warning');
+                    showSyncAlert(syncClient.isOnline
+                        ? 'Sinkronisasi sedang berjalan. Silakan tunggu sebentar.'
+                        : 'Perangkat sedang offline. Data akan dikirim otomatis saat koneksi kembali.', 'warning');
+                    return;
+                }
+                if (res.synced === 0) {
+                    showSyncAlert('Semua data sudah tersinkron. Tidak ada data baru untuk dikirim.', 'success');
                     return;
                 }
                 showSyncAlert(`Sinkronisasi berhasil. ${res.synced} data kehadiran telah disimpan ke server.`, 'success');
@@ -466,16 +458,6 @@
                 ? 'rounded-xl p-3 text-xs font-medium bg-emerald-50 border border-emerald-200 text-emerald-800'
                 : 'rounded-xl p-3 text-xs font-medium bg-amber-50 border border-amber-200 text-amber-900';
             box.textContent = message;
-        }
-
-        function setOfflineSimulation(isOffline) {
-            syncClient.setSimulatedOffline(isOffline);
-            document.getElementById('btnSimOnline').className = !isOffline
-                ? 'py-2 rounded-lg text-xs font-semibold bg-blue-700 text-white'
-                : 'py-2 rounded-lg text-xs font-semibold bg-white border border-slate-300 text-slate-700';
-            document.getElementById('btnSimOffline').className = isOffline
-                ? 'py-2 rounded-lg text-xs font-semibold bg-amber-600 text-white'
-                : 'py-2 rounded-lg text-xs font-semibold bg-white border border-slate-300 text-slate-700';
         }
 
         async function processScannedCode(code) {
